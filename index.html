@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TEAMMATE UNDIP</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f8fafc;
+      color: #172033;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 8%;
+      background: white;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: bold;
+      color: #2563eb;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #334155;
+      margin-left: 24px;
+      font-size: 14px;
+    }
+
+    .hero {
+      padding: 100px 8%;
+      text-align: center;
+      background: #eff6ff;
+    }
+
+    .hero h1 {
+      font-size: 46px;
+      max-width: 750px;
+      margin: auto;
+      line-height: 1.2;
+    }
+
+    .hero h1 span {
+      color: #2563eb;
+    }
+
+    .hero p {
+      margin: 22px auto;
+      max-width: 600px;
+      color: #64748b;
+      line-height: 1.8;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #2563eb;
+      color: white;
+      padding: 14px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      margin-top: 15px;
+    }
+
+    .features {
+      padding: 65px 8%;
+      text-align: center;
+    }
+
+    .features h2 {
+      font-size: 30px;
+      margin-bottom: 35px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 3px 15px #0000000b;
+    }
+
+    .card h3 {
+      margin: 15px 0;
+    }
+
+    .card p {
+      color: #64748b;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      background: white;
+      color: #64748b;
+    }
+
+    @media(max-width: 700px) {
+      .hero h1 { font-size: 34px; }
+      .cards { grid-template-columns: 1fr; }
+      nav { padding: 18px 5%; }
+      nav a { margin-left: 10px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <div class="logo">TEAMMATE.</div>
+    <div>
+      <a href="#home">Home</a>
+      <a href="#features">Fitur</a>
+      <a href="#login">Login</a>
+    </div>
+  </nav>
+
+  <section class="hero" id="home">
+    <h1>
+      Temukan Partner Kelompok
+      <span>Terbaikmu.</span>
+    </h1>
+
+    <p>
+      Platform kolaborasi mahasiswa UNDIP untuk menemukan
+      partner kelompok berdasarkan jurusan, keahlian,
+      dan minat yang sesuai.
+    </p>
+
+    <a href="#login" class="btn">Mulai Sekarang →</a>
+  </section>
+
+  <section class="features" id="features">
+    <h2>Mengapa TEAMMATE?</h2>
+
+    <div class="cards">
+      <div class="card">
+        <div style="font-size:35px">🔎</div>
+        <h3>Find Partner</h3>
+        <p>
+          Temukan mahasiswa UNDIP berdasarkan
+          jurusan dan kebutuhan kelompok.
+        </p>
+      </div>
+
+      <div class="card">
+        <div style="font-size:35px">🤝</div>
+        <h3>Smart Matching</h3>
+        <p>
+          Dapatkan rekomendasi partner
+          berdasarkan keahlian dan minat.
+        </p>
+      </div>
+
+      <div class="card">
+        <div style="font-size:35px">💡</div>
+        <h3>Build Together</h3>
+        <p>
+          Bangun kelompok dan kerjakan
+          proyek akademik bersama.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 TEAMMATE UNDIP.
+    Built for Student Collaboration.
+  </footer>
+
+</body>
+</html>
