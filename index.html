@@ -186,5 +186,147 @@
     Built for Student Collaboration.
   </footer>
 
+<!-- TEAMMATE AUTHENTICATION -->
+<section id="login" style="padding:50px 20px;background:#eff6ff;text-align:center;">
+  <div style="max-width:450px;margin:auto;background:white;padding:30px;border-radius:12px;box-shadow:0 3px 15px #00000015;">
+    <h2>TEAMMATE Login / Register</h2>
+    <p style="margin:15px 0;color:#64748b;">Masuk atau buat akun mahasiswa UNDIP</p>
+
+    <form id="authForm">
+      <input id="fullName" placeholder="Nama lengkap" required
+        style="width:100%;padding:12px;margin:8px 0;">
+      <input id="faculty" placeholder="Fakultas" required
+        style="width:100%;padding:12px;margin:8px 0;">
+      <input id="studyProgram" placeholder="Program studi" required
+        style="width:100%;padding:12px;margin:8px 0;">
+      <input id="email" type="email" placeholder="Email" required
+        style="width:100%;padding:12px;margin:8px 0;">
+      <input id="password" type="password" placeholder="Password (minimal 6 karakter)" minlength="6" required
+        style="width:100%;padding:12px;margin:8px 0;">
+
+      <button type="button" id="registerBtn"
+        style="background:#2563eb;color:white;padding:12px 22px;border:0;border-radius:7px;margin:8px;cursor:pointer;">
+        Register
+      </button>
+
+      <button type="button" id="loginBtn"
+        style="background:#16a34a;color:white;padding:12px 22px;border:0;border-radius:7px;margin:8px;cursor:pointer;">
+        Login
+      </button>
+    </form>
+
+    <p id="authMessage" style="margin-top:15px;"></p>
+    <button id="logoutBtn" hidden
+      style="margin-top:15px;padding:10px 20px;cursor:pointer;">
+      Logout
+    </button>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://nthixhvojyglawjfksseh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_d-NaoOSGkSH7Fqk3elwDgw_8h0poi4y";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const message = document.getElementById("authMessage");
+
+document.getElementById("registerBtn").onclick = async () => {
+  const fullName = document.getElementById("fullName").value.trim();
+  const faculty = document.getElementById("faculty").value.trim();
+  const studyProgram = document.getElementById("studyProgram").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!fullName || !faculty || !studyProgram || !email || !password) {
+    message.textContent = "Lengkapi semua data terlebih dahulu.";
+    return;
+  }
+
+  message.textContent = "Memproses pendaftaran...";
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: fullName,
+        faculty: faculty,
+        study_program: studyProgram
+      }
+    }
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = data.session
+    ? "Registrasi berhasil! Silakan login."
+    : "Registrasi berhasil! Periksa email untuk konfirmasi akun.";
+};
+
+document.getElementById("loginBtn").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    message.textContent = "Masukkan email dan password.";
+    return;
+  }
+
+  message.textContent = "Sedang login...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  const user = data.user;
+  const profile = user.user_metadata || {};
+
+  const { error: profileError } = await supabaseClient
+    .from("profiles")
+    .upsert({
+      id: user.id,
+      full_name: profile.full_name || "",
+      faculty: profile.faculty || "",
+      study_program: profile.study_program || ""
+    });
+
+  if (profileError) {
+    message.textContent = "Login berhasil, tetapi profil gagal disimpan: " + profileError.message;
+    return;
+  }
+
+  message.textContent = "Login berhasil! Selamat datang di TEAMMATE.";
+  document.getElementById("logoutBtn").hidden = false;
+};
+
+document.getElementById("logoutBtn").onclick = async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Kamu berhasil logout.";
+  document.getElementById("logoutBtn").hidden = true;
+};
+</script>
+
+  
 </body>
 </html>
