@@ -234,6 +234,77 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+// FITUR LUPA PASSWORD
+const resetRedirectUrl =
+    window.location.origin + window.location.pathname + "?mode=reset";
+
+// Tambahkan tombol Lupa Password setelah tombol Login
+const loginButton = document.getElementById("loginBtn");
+
+if (loginButton && !document.getElementById("forgotPasswordBtn")) {
+    loginButton.insertAdjacentHTML(
+        "afterend",
+        `<button type="button" id="forgotPasswordBtn"
+        style="margin:10px; padding:10px 16px; cursor:pointer;">
+        Lupa Password?
+        </button>`
+    );
+}
+
+// Kirim email reset password
+document.getElementById("forgotPasswordBtn").onclick = async () => {
+    const email = document.getElementById("email").value.trim();
+
+    if (!email) {
+        alert("Masukkan email terlebih dahulu.");
+        return;
+    }
+
+    const { error } =
+        await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: resetRedirectUrl
+        });
+
+    if (error) {
+        alert("Gagal mengirim email: " + error.message);
+    } else {
+        alert("Link reset password berhasil dikirim. Silakan cek email.");
+    }
+};
+
+// Deteksi ketika pengguna membuka link reset password
+supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY" && session) {
+        setTimeout(async () => {
+            const newPassword = prompt(
+                "Masukkan password baru (minimal 6 karakter):"
+            );
+
+            if (!newPassword) {
+                alert("Penggantian password dibatalkan.");
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                alert("Password minimal 6 karakter.");
+                return;
+            }
+
+            const { error } = await supabaseClient.auth.updateUser({
+                password: newPassword
+            });
+
+            if (error) {
+                alert("Gagal mengganti password: " + error.message);
+            } else {
+                alert("Password berhasil diperbarui! Silakan login kembali.");
+                await supabaseClient.auth.signOut();
+                window.location.href = resetRedirectUrl.split("?")[0] + "#login";
+            }
+        }, 500);
+    }
+});
+
 const message = document.getElementById("authMessage");
 
 document.getElementById("registerBtn").onclick = async () => {
