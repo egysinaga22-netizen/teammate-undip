@@ -247,33 +247,49 @@ function resetSearch(){
  renderStudents(students);
 }
 
-function registerStudent(){
- const s={
-  name:document.getElementById("studentName").value.trim(),
-  major:document.getElementById("major").value.trim(),
-  faculty:document.getElementById("studentFaculty").value,
-  semester:document.getElementById("studentSemester").value,
-  skills:document.getElementById("skills").value.trim(),
-  phone:document.getElementById("phone").value.trim()
- };
- if(!s.name||!s.major||!s.faculty||!s.semester||!s.skills||!s.phone){
-  alert("Lengkapi semua data terlebih dahulu.");return;
- }
- if(!/^62\d{8,13}$/.test(s.phone)){
-  alert("Gunakan format nomor WhatsApp diawali 62.");return;
- }
- students.push(s);
- localStorage.setItem("tm_students",JSON.stringify(students));
- document.getElementById("registerMessage").textContent="Profil berhasil ditambahkan!";
- document.getElementById("registerMessage").style.color="green";
- renderStudents(students);
- document.getElementById("studentName").value="";
- document.getElementById("major").value="";
- document.getElementById("studentFaculty").value="";
- document.getElementById("studentSemester").value="";
- document.getElementById("skills").value="";
- document.getElementById("phone").value="";
+
+async function registerStudent(){
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    alert("Silakan login terlebih dahulu!");
+    return;
+  }
+
+  const s = {
+    full_name: document.getElementById("studentName").value.trim(),
+    study_program: document.getElementById("major").value.trim(),
+    faculty: document.getElementById("studentFaculty").value,
+    semester: Number(document.getElementById("studentSemester").value),
+    skills: document.getElementById("skills").value
+      .split(",").map(x => x.trim()).filter(Boolean),
+    interests: [],
+    bio: "",
+    id: user.id
+  };
+
+  if (!s.full_name || !s.study_program || !s.faculty ||
+      !s.semester || !s.skills.length) {
+    alert("Lengkapi semua data terlebih dahulu.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("profiles")
+    .upsert(s, { onConflict: "id" });
+
+  if (error) {
+    alert("Gagal menyimpan profil: " + error.message);
+    return;
+  }
+
+  document.getElementById("registerMessage").textContent =
+    "Profil berhasil disimpan ke database!";
+  document.getElementById("registerMessage").style.color = "green";
 }
+
+
 
 function renderProjects(){
  const area=document.getElementById("projectList");
